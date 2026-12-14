@@ -16,7 +16,7 @@ the app's REST API (`/api/v1`).
 ## Installation
 
 In n8n, open **Settings → Community Nodes → Install** and enter
-`n8n-nodes-vko-termine` (once the package is published to npm), or follow the
+`n8n-nodes-vko-termine`, or follow the
 [community node installation guide](https://docs.n8n.io/integrations/community-nodes/installation/).
 
 Without npm, build the package (`npm ci && npm run build`) and install the
@@ -129,8 +129,9 @@ test/                                      node:test tests against dist/
 
 Releases: `npm run release` (lint, build, version bump, changelog, tag);
 `.github/workflows/publish.yml` publishes tagged versions to npm with
-provenance, as n8n requires for community nodes. See the comments in that
-workflow for the one-time npm setup.
+provenance, as n8n requires for community nodes. It authenticates through
+npm Trusted Publishing (OIDC) with this repository and `publish.yml`; no npm
+token is stored in the repository.
 
 ## Compatibility
 
