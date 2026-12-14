@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- New node "VKO Termine Trigger": starts workflows on changes of events,
+  event reports, organizers and venues through the app's webhooks (needs
+  VKO Termine with `/api/v1/webhooks`). Registers and removes its webhook
+  on activation and deactivation, checks the signature of every call, and
+  can ignore changes made through the API.
+
 ## 0.1.1
 
 - Publish as a public package (`publishConfig.access`), so npm accepts

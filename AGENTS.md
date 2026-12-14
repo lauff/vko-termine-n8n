@@ -15,6 +15,13 @@ changes in that repository, update this node in step.
 - Programmatic style on purpose (see the comment on the node class): time
   zone conversion of date parameters, partial updates and readable API errors
   including the 409 conflict list.
+- Trigger node `nodes/VkoTermineTrigger/` (webhook node): `webhookMethods`
+  register the n8n webhook URL at `POST /api/v1/webhooks` (id and signing
+  secret in the node's workflow static data), `checkExists` re-registers
+  when URL or events changed, `delete` removes it. `webhook()` verifies
+  `X-VKO-Signature` (HMAC-SHA256 of `<timestamp>.<raw body>`, 5 minute
+  window) and outputs the payload. Keep `events.ts` in step with
+  `WEBHOOK_EVENTS` in the app (`src/lib/webhook-events.ts`).
 - Write conflicts: the API answers 409 (`error.code = "conflicts"`) for
   same-day events of other organizers; the node fails with the list unless
   "Confirm Conflicts" is on, which sends `confirmConflicts: true`.
