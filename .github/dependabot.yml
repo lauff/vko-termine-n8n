@@ -4,6 +4,12 @@ updates:
     directory: '/'
     schedule:
       interval: 'weekly'
+    ignore:
+      # typescript-eslint, which the n8n-node CLI uses for linting, does not
+      # support TypeScript 7 yet ("Cannot read properties of undefined
+      # (reading 'Intrinsic')"). Remove once @n8n/node-cli supports it.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
     groups:
       minor-and-patch:
         update-types: ['minor', 'patch']
