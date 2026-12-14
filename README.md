@@ -4,11 +4,13 @@ An [n8n](https://n8n.io/) community node for **VKO Termine**, the event
 calendar of the organizers (*Veranstalter*) in Oftersheim
 ([app repository](https://github.com/lauff/vko-termine)). It reads and
 changes events, organizers and venues and reads visitor event reports through
-the app's REST API (`/api/v1`).
+the app's REST API (`/api/v1`), and its trigger node starts workflows when
+something changes in the app.
 
 [Installation](#installation) ·
 [Credentials](#credentials) ·
 [Operations](#operations) ·
+[Trigger](#trigger) ·
 [Usage notes](#usage-notes) ·
 [Development](#development) ·
 [Compatibility](#compatibility)
@@ -73,6 +75,52 @@ The credential test calls `GET /api/v1/venues`.
 Organizer and venue fields offer dropdowns loaded from the API; you can also
 set an ID with an expression.
 
+## Trigger
+
+**VKO Termine Trigger** starts the workflow when something changes in VKO
+Termine. Choose the **Events**:
+
+| Event | When |
+| --- | --- |
+| Event Created / Updated / Deleted | `event.created`, `event.updated`, `event.deleted` (a confirmed visitor report also creates an event) |
+| Event Report Created / Confirmed / Rejected | `report.created`, `report.confirmed`, `report.rejected` |
+| Organizer Created / Updated / Deleted | `organizer.*`; activating and deactivating count as updated |
+| Venue Created / Updated / Deleted | `venue.*` |
+| Any Change | `*`: all of the above and events the app adds later |
+
+When the workflow is activated (or you listen for a test event), the node
+registers its webhook URL with the app (`POST /api/v1/webhooks`) using the
+credential's API key; a read-only key is enough. Deactivating removes the
+registration. Administrators see all registrations under **Verwaltung →
+API-Schlüssel → Webhooks**; deleting the API key removes them too. The app
+only accepts `https` URLs of publicly reachable n8n instances.
+
+Each item is the app's call as it is:
+
+```json
+{
+  "id": "0b9c1a52-2a51-4c1d-9c1e-0d7a3f1e9a10",
+  "event": "event.updated",
+  "occurredAt": "2027-06-01T10:00:00.000Z",
+  "origin": "app",
+  "data": { "id": 12, "title": "Konzert", "startsAt": "…", "organizer": { … }, … }
+}
+```
+
+`data` is the entity as the "Get" operation returns it; after a deletion
+only `id` and `title` (events, reports) or `name` (organizers, venues);
+for `report.confirmed` also the `eventId` of the new event. `id` is the same
+for every retry of one change, so you can use it to skip duplicates.
+`origin` is `app` or `api:<key name>` for changes made through the API.
+Turn on **Options → Ignore Changes Made Through the API** so a workflow that
+changes data with this node does not trigger itself.
+
+The node checks every call's signature (`X-VKO-Signature`, HMAC-SHA256 of
+`<X-VKO-Timestamp>.<body>` with the secret the app returned on
+registration, kept in the workflow's static data) and answers 401 to calls
+that are unsigned, wrongly signed or older than five minutes. The app retries
+failed calls with growing pauses (up to 8 attempts).
+
 ## Usage notes
 
 **Times.** The API returns times in UTC (ISO 8601). Date fields in the node
@@ -123,6 +171,8 @@ nodes/VkoTermine/operations.ts             request per resource/operation
 nodes/VkoTermine/descriptions/             UI parameters per resource
 nodes/VkoTermine/shared/                   bodies, time zones, errors, HTTP
 nodes/VkoTermine/methods/loadOptions.ts    organizer and venue dropdowns
+nodes/VkoTermineTrigger/                   trigger node: webhook registration,
+                                           signature check, event list
 icons/                                     node and credential icons
 test/                                      node:test tests against dist/
 ```
@@ -136,7 +186,8 @@ token is stored in the repository.
 ## Compatibility
 
 Built and tested with `@n8n/node-cli` 1.5.6 and `n8n-workflow` 3.5.3. Needs
-VKO Termine with the REST API (`/api/v1`, app PR 50 or later).
+VKO Termine with the REST API (`/api/v1`, app PR 50 or later); the trigger
+needs webhooks (app PR 51 or later).
 
 ## License
 
