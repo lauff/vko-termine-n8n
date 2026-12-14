@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-vko-termine.vkoTermine",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Productivity"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/lauff/vko-termine-n8n?tab=readme-ov-file#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/lauff/vko-termine-n8n?tab=readme-ov-file"
+			}
+		]
+	}
+}
