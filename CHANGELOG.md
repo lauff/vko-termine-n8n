@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Publish as a public package (`publishConfig.access`), so npm accepts
+  the provenance statement. 0.1.0 was tagged but never published.
+
 ## 0.1.0
 
 - First version: node "VKO Termine" with the resources Event (create, delete,

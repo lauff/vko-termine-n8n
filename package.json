@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-vko-termine",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n node for the REST API of VKO Termine, the event calendar of the organizers in Oftersheim",
 	"license": "MIT",
 	"homepage": "https://github.com/lauff/vko-termine-n8n",
@@ -16,7 +16,7 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/lauff/vko-termine-n8n.git"
+		"url": "git+https://github.com/lauff/vko-termine-n8n.git"
 	},
 	"scripts": {
 		"build": "n8n-node build",
@@ -28,6 +28,9 @@
 		"test": "n8n-node build && node --test \"test/*.test.js\"",
 		"release": "n8n-node release",
 		"prepublishOnly": "n8n-node prerelease"
+	},
+	"publishConfig": {
+		"access": "public"
 	},
 	"files": [
 		"dist"
